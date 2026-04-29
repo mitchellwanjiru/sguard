@@ -26,7 +26,7 @@ function handleUSSD({ sessionId, phoneNumber, networkCode, serviceCode, text }) 
 
   // ── Root menu ──
   if (input === '') {
-    return `CON Welcome to SimbaGuard
+    return `CON Welcome to Zamu
 Your SIM swap protection service.
 
 1. Register / update guardian
@@ -62,7 +62,7 @@ Your SIM swap protection service.
 
         console.log(`[USSD] Registered: ${normalizedPhone} → guardian: ${normalizedGuardian}`);
 
-        return `END You are now protected by SimbaGuard!
+        return `END You are now protected by Zamu!
 
 Guardian: ${normalizedGuardian}
 If a SIM swap is detected on your number, we will immediately:
@@ -80,7 +80,7 @@ Stay safe.`;
   // ── Option 2: Check protection status ──
   if (parts[0] === '2') {
     if (user) {
-      return `END SimbaGuard Status: ACTIVE
+      return `END Zamu Status: ACTIVE
 
 Your number: ${phoneNumber}
 Guardian: ${user.guardianPhone}
@@ -88,7 +88,7 @@ Since: ${new Date(user.registeredAt).toDateString()}
 
 You are protected. We will alert you the moment a SIM swap is detected.`;
     } else {
-      return `END You are NOT registered with SimbaGuard.
+      return `END You are NOT registered with Zamu.
 
 Dial back and choose option 1 to register your guardian number and activate protection.`;
     }
@@ -171,7 +171,7 @@ Your guardian has been alerted via SMS.
 Please call Safaricom immediately: 100
 And your bank's fraud line.
 
-SimbaGuard has logged this incident.`;
+Zamu has logged this incident.`;
     }
     if (level === 2 && last === '2') {
       return `END No action taken. Stay safe!`;

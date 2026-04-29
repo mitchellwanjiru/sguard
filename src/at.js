@@ -17,12 +17,12 @@ const voice = at.VOICE;
 // Send SMS alert to victim and their guardian
 async function sendSwapAlert(victimPhone, guardianPhone, eventId) {
   const victimMsg =
-    `SIMBA ALERT: A SIM swap was detected on your number. ` +
+    `ZAMU ALERT: A SIM swap was detected on your number. ` +
     `If this was NOT you, dial *384*46208# immediately to block it. ` +
     `Ref: ${eventId}`;
 
   const guardianMsg =
-    `SIMBA ALERT: A SIM swap was detected on ${victimPhone}. ` +
+    `ZAMU ALERT: A SIM swap was detected on ${victimPhone}. ` +
     `Please contact them immediately. Ref: ${eventId}`;
 
   const targets = [victimPhone];
@@ -58,7 +58,7 @@ function buildVoiceAlert(eventId) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <Response>
   <Say voice="woman" playBeep="true">
-    SIMBA GUARD ALERT. A SIM swap has been requested for your number.
+    ZAMU ALERT. A SIM swap has been requested for your number.
     If this was NOT you, press 1 now to report fraud and protect your M-Pesa account.
     If you requested this swap yourself, press 2 to confirm it is safe.
   </Say>
