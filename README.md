@@ -1,4 +1,4 @@
-# SimbaGuard 🛡️
+# Zamu 🛡️
 **Real-time SIM swap detection & instant victim alert**
 
 ## Quick start (5 minutes)
@@ -14,7 +14,7 @@ cp .env.example .env
 ```
 AT_API_KEY=your_actual_api_key
 AT_USERNAME=sandbox          # use 'sandbox' for testing
-AT_SENDER_ID=SIMBA           # optional, for SMS sender name
+AT_SENDER_ID=ZAMU            # optional, for SMS sender name
 PORT=3000
 BASE_URL=https://your-ngrok-url.ngrok.io
 ```
@@ -71,7 +71,7 @@ Copy the ngrok HTTPS URL.
 
 ## File structure
 ```
-simba-guard/
+zamu/
 ├── index.js          # Express server + all routes
 ├── src/
 │   ├── at.js         # Africa's Talking SMS + Voice wrapper

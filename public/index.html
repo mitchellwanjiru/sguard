@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SimbaGuard — Live Dashboard</title>
+<title>Zamu — Live Dashboard</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -105,7 +105,7 @@
 <header>
   <div class="logo">
     <div class="logo-dot"></div>
-    SimbaGuard
+    Zamu
   </div>
   <div style="display:flex;align-items:center;gap:12px">
     <span class="live-badge">LIVE</span>
@@ -172,33 +172,6 @@
     </table>
   </div>
 
-  <!-- USSD guide -->
-  <h2>USSD integration guide</h2>
-  <div class="ussd-guide">
-    <p style="font-size:13px;color:var(--muted)">Connect this server to Africa's Talking to enable live USSD and voice alerts.</p>
-    <div class="ussd-steps">
-      <div class="ussd-step">
-        <strong>Step 1 — Expose your server</strong>
-        Run ngrok to get a public URL:
-        <div class="mono">npx ngrok http 3000</div>
-      </div>
-      <div class="ussd-step">
-        <strong>Step 2 — Set USSD callback</strong>
-        In AT dashboard → USSD → set callback URL to:
-        <div class="mono">https://your-ngrok-url.ngrok.io/ussd</div>
-      </div>
-      <div class="ussd-step">
-        <strong>Step 3 — Set voice callback</strong>
-        In AT dashboard → Voice → set callback URL to:
-        <div class="mono">https://your-ngrok-url.ngrok.io/voice/callback</div>
-      </div>
-      <div class="ussd-step">
-        <strong>Step 4 — Test registration</strong>
-        In AT simulator, dial your USSD code. Users register via:
-        <div class="mono">*384*46208# → Option 1 → Enter guardian number</div>
-      </div>
-    </div>
-  </div>
 
 </main>
 
@@ -207,7 +180,7 @@
   <div class="call-card">
     <div class="call-status" id="call-status">Incoming call</div>
     <div class="call-avatar ringing" id="call-avatar">🛡️</div>
-    <div class="call-name">SimbaGuard Alert</div>
+    <div class="call-name">Zamu Alert</div>
     <div class="call-number" id="call-number">+254...</div>
     <div class="call-timer" id="call-timer"></div>
     <div class="call-transcript" id="call-transcript">Connecting...</div>
@@ -280,7 +253,7 @@
     const transcriptEl = document.getElementById('call-transcript');
     const actionsEl = document.getElementById('call-actions');
 
-    const alertText = `SIMBA GUARD ALERT. A SIM swap has been requested for your number. If this was NOT you, press 1 now to report fraud and protect your M-Pesa account. If you requested this swap yourself, press 2 to confirm it is safe.`;
+    const alertText = `ZAMU ALERT. A SIM swap has been requested for your number. If this was NOT you, press 1 now to report fraud and protect your M-Pesa account. If you requested this swap yourself, press 2 to confirm it is safe.`;
     const promptText = `Press 1 to report fraud. Press 2 if this was you.`;
 
     // Show transcript as it speaks

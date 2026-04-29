@@ -1,4 +1,4 @@
-// index.js — SimbaGuard server
+// index.js — Zamu server
 require('dotenv').config({ override: true });
 const express = require('express');
 const bodyParser = require('body-parser');
@@ -152,7 +152,7 @@ seedDemoData();
 app.listen(PORT, () => {
   console.log(`
 ╔══════════════════════════════════════╗
-║        SimbaGuard is running         ║
+║           Zamu is running            ║
 ╠══════════════════════════════════════╣
 ║  Dashboard : http://localhost:${PORT}   ║
 ║  USSD URL  : POST /ussd             ║
