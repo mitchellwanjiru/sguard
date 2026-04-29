@@ -59,7 +59,7 @@ Copy the ngrok HTTPS URL.
 
 ## USSD menu
 ```
-*YOUR_CODE# (e.g. *384*911#)
+*YOUR_CODE# (e.g. *384*46208#)
 ├── 1. Register / update guardian
 ├── 2. My protection status
 ├── 3. Report fraud now

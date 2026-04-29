@@ -1,10 +1,14 @@
 // at.js — Africa's Talking API wrapper
-require('dotenv').config();
 const AfricasTalking = require('africastalking');
 
+// Debug: show what credentials are being used (mask the key for safety)
+const apiKey = process.env.AT_API_KEY;
+const username = process.env.AT_USERNAME;
+console.log(`[AT] Initializing — username: "${username}", apiKey: "${apiKey ? apiKey.slice(0, 10) + '...' : 'MISSING'}"`);
+
 const at = AfricasTalking({
-  apiKey: process.env.AT_API_KEY,
-  username: process.env.AT_USERNAME,
+  apiKey,
+  username,
 });
 
 const sms = at.SMS;
@@ -14,7 +18,7 @@ const voice = at.VOICE;
 async function sendSwapAlert(victimPhone, guardianPhone, eventId) {
   const victimMsg =
     `SIMBA ALERT: A SIM swap was detected on your number. ` +
-    `If this was NOT you, dial *384*911# immediately to block it. ` +
+    `If this was NOT you, dial *384*46208# immediately to block it. ` +
     `Ref: ${eventId}`;
 
   const guardianMsg =

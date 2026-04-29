@@ -72,6 +72,32 @@
     .stats-grid { grid-template-columns: repeat(2, 1fr); }
     .ussd-steps { grid-template-columns: 1fr; }
   }
+
+  /* Voice Call Simulation Overlay */
+  .call-overlay { position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s }
+  .call-overlay.active { opacity:1;pointer-events:all }
+  .call-card { background:linear-gradient(145deg,#1a1a2e,#16213e);border-radius:24px;padding:2.5rem 2rem;width:340px;text-align:center;color:#fff;box-shadow:0 25px 60px rgba(0,0,0,.5);position:relative;overflow:hidden }
+  .call-card::before { content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(216,90,48,.08) 0%,transparent 60%);animation:callGlow 4s infinite;pointer-events:none }
+  @keyframes callGlow { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(180deg)} }
+  .call-status { font-size:12px;text-transform:uppercase;letter-spacing:.15em;color:rgba(255,255,255,.5);margin-bottom:1.5rem;position:relative;z-index:1 }
+  .call-avatar { width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--coral),#E24B4A);margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative }
+  .call-avatar.ringing { animation:ringPulse 1.5s infinite }
+  @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(216,90,48,.4)} 70%{box-shadow:0 0 0 20px rgba(216,90,48,0)} 100%{box-shadow:0 0 0 0 rgba(216,90,48,0)} }
+  .call-name { font-size:20px;font-weight:600;margin-bottom:4px }
+  .call-number { font-size:13px;color:rgba(255,255,255,.5);margin-bottom:1.5rem }
+  .call-timer { font-size:14px;color:rgba(255,255,255,.4);font-variant-numeric:tabular-nums;margin-bottom:1.5rem;min-height:20px }
+  .call-transcript { background:rgba(255,255,255,.06);border-radius:12px;padding:14px;font-size:13px;line-height:1.6;color:rgba(255,255,255,.75);margin-bottom:1.5rem;max-height:150px;overflow-y:auto;text-align:left;min-height:60px }
+  .call-actions { display:flex;gap:12px;justify-content:center;position:relative;z-index:1 }
+  .call-btn { width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;font-size:22px;transition:transform .15s,box-shadow .15s;display:flex;align-items:center;justify-content:center;position:relative;z-index:2 }
+  .call-btn:hover { transform:scale(1.1) }
+  .call-btn.fraud { background:linear-gradient(135deg,#E24B4A,#c0392b);color:#fff;box-shadow:0 4px 15px rgba(226,75,74,.4) }
+  .call-btn.legit { background:linear-gradient(135deg,#1D9E75,#16a085);color:#fff;box-shadow:0 4px 15px rgba(29,158,117,.4) }
+  .call-btn.hangup { background:linear-gradient(135deg,#E24B4A,#c0392b);color:#fff;box-shadow:0 4px 15px rgba(226,75,74,.4) }
+  .call-btn-label { font-size:10px;color:rgba(255,255,255,.5);margin-top:6px;text-align:center }
+  .call-btn-wrap { display:flex;flex-direction:column;align-items:center }
+  .call-resolved { text-align:center;padding:1rem 0 }
+  .call-resolved-icon { font-size:48px;margin-bottom:12px }
+  .call-resolved-msg { font-size:14px;color:rgba(255,255,255,.7);line-height:1.6 }
 </style>
 </head>
 <body>
@@ -169,14 +195,185 @@
       <div class="ussd-step">
         <strong>Step 4 — Test registration</strong>
         In AT simulator, dial your USSD code. Users register via:
-        <div class="mono">*384*911# → Option 1 → Enter guardian number</div>
+        <div class="mono">*384*46208# → Option 1 → Enter guardian number</div>
       </div>
     </div>
   </div>
 
 </main>
 
+<!-- Voice Call Simulation Overlay -->
+<div class="call-overlay" id="call-overlay">
+  <div class="call-card">
+    <div class="call-status" id="call-status">Incoming call</div>
+    <div class="call-avatar ringing" id="call-avatar">🛡️</div>
+    <div class="call-name">SimbaGuard Alert</div>
+    <div class="call-number" id="call-number">+254...</div>
+    <div class="call-timer" id="call-timer"></div>
+    <div class="call-transcript" id="call-transcript">Connecting...</div>
+    <div id="call-actions-area">
+      <div class="call-actions" id="call-actions" style="display:none">
+        <div class="call-btn-wrap">
+          <button class="call-btn fraud" onclick="resolveCall('fraud')">1</button>
+          <div class="call-btn-label">Report fraud</div>
+        </div>
+        <div class="call-btn-wrap">
+          <button class="call-btn legit" onclick="resolveCall('legitimate')">2</button>
+          <div class="call-btn-label">It was me</div>
+        </div>
+        <div class="call-btn-wrap">
+          <button class="call-btn hangup" onclick="closeCall()">✕</button>
+          <div class="call-btn-label">Hang up</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
+  // ── Voice Call Simulation ──
+  let currentEventId = null;
+  let callTimerInterval = null;
+  let callSeconds = 0;
+
+  function launchVoiceCall(phone, eventId) {
+    currentEventId = eventId;
+    callSeconds = 0;
+    const overlay = document.getElementById('call-overlay');
+    const statusEl = document.getElementById('call-status');
+    const avatarEl = document.getElementById('call-avatar');
+    const numberEl = document.getElementById('call-number');
+    const timerEl = document.getElementById('call-timer');
+    const transcriptEl = document.getElementById('call-transcript');
+    const actionsEl = document.getElementById('call-actions');
+    const actionsArea = document.getElementById('call-actions-area');
+
+    // Reset
+    numberEl.textContent = phone;
+    statusEl.textContent = 'Incoming call';
+    timerEl.textContent = '';
+    transcriptEl.textContent = 'Connecting...';
+    actionsEl.style.display = 'none';
+    avatarEl.classList.add('ringing');
+    actionsArea.innerHTML = `<div class="call-actions" id="call-actions" style="display:none">
+      <div class="call-btn-wrap"><button class="call-btn fraud" onclick="resolveCall('fraud')">1</button><div class="call-btn-label">Report fraud</div></div>
+      <div class="call-btn-wrap"><button class="call-btn legit" onclick="resolveCall('legitimate')">2</button><div class="call-btn-label">It was me</div></div>
+      <div class="call-btn-wrap"><button class="call-btn hangup" onclick="closeCall()">✕</button><div class="call-btn-label">Hang up</div></div>
+    </div>`;
+    overlay.classList.add('active');
+
+    // Start timer after 2s "ringing"
+    setTimeout(() => {
+      statusEl.textContent = 'Call connected';
+      avatarEl.classList.remove('ringing');
+      callTimerInterval = setInterval(() => {
+        callSeconds++;
+        const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+        const s = String(callSeconds % 60).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }, 1000);
+      speakAlert(phone, eventId);
+    }, 2000);
+  }
+
+  function speakAlert(phone, eventId) {
+    const transcriptEl = document.getElementById('call-transcript');
+    const actionsEl = document.getElementById('call-actions');
+
+    const alertText = `SIMBA GUARD ALERT. A SIM swap has been requested for your number. If this was NOT you, press 1 now to report fraud and protect your M-Pesa account. If you requested this swap yourself, press 2 to confirm it is safe.`;
+    const promptText = `Press 1 to report fraud. Press 2 if this was you.`;
+
+    // Show transcript as it speaks
+    transcriptEl.textContent = '';
+    const words = alertText.split(' ');
+    let wordIndex = 0;
+
+    const wordInterval = setInterval(() => {
+      if (wordIndex < words.length) {
+        transcriptEl.textContent += (wordIndex > 0 ? ' ' : '') + words[wordIndex];
+        transcriptEl.scrollTop = transcriptEl.scrollHeight;
+        wordIndex++;
+      } else {
+        clearInterval(wordInterval);
+      }
+    }, 180);
+
+    // Use Web Speech API
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(alertText);
+      utterance.rate = 0.9;
+      utterance.pitch = 1.1;
+      // Try to pick a female voice
+      const voices = window.speechSynthesis.getVoices();
+      const femaleVoice = voices.find(v => /female|zira|samantha|karen|fiona/i.test(v.name));
+      if (femaleVoice) utterance.voice = femaleVoice;
+
+      utterance.onend = () => {
+        // Speak prompt
+        transcriptEl.textContent += '\n\n' + promptText;
+        const prompt = new SpeechSynthesisUtterance(promptText);
+        prompt.rate = 0.9;
+        prompt.pitch = 1.1;
+        if (femaleVoice) prompt.voice = femaleVoice;
+        prompt.onend = () => {
+          actionsEl.style.display = 'flex';
+        };
+        window.speechSynthesis.speak(prompt);
+      };
+      window.speechSynthesis.speak(utterance);
+    } else {
+      // Fallback: just show buttons after delay
+      setTimeout(() => { actionsEl.style.display = 'flex'; }, 5000);
+    }
+  }
+
+  function resolveCall(action) {
+    window.speechSynthesis?.cancel();
+    clearInterval(callTimerInterval);
+
+    const statusEl = document.getElementById('call-status');
+    const actionsArea = document.getElementById('call-actions-area');
+
+    statusEl.textContent = 'Call ended';
+
+    const icon = action === 'fraud' ? '🚨' : '✅';
+    const msg = action === 'fraud'
+      ? 'Fraud report received. This swap has been flagged. Please contact Safaricom and your bank immediately.'
+      : 'Thank you for confirming. Your SIM swap has been marked as legitimate. Stay safe.';
+
+    // Speak the resolution
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(msg);
+      u.rate = 0.9; u.pitch = 1.1;
+      const voices = window.speechSynthesis.getVoices();
+      const femaleVoice = voices.find(v => /female|zira|samantha|karen|fiona/i.test(v.name));
+      if (femaleVoice) u.voice = femaleVoice;
+      window.speechSynthesis.speak(u);
+    }
+
+    actionsArea.innerHTML = `<div class="call-resolved"><div class="call-resolved-icon">${icon}</div><div class="call-resolved-msg">${msg}</div></div>`;
+
+    // Resolve on backend
+    if (currentEventId) {
+      fetch('/resolve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventId: currentEventId, action }),
+      }).then(() => refresh());
+    }
+
+    setTimeout(closeCall, 6000);
+  }
+
+  function closeCall() {
+    window.speechSynthesis?.cancel();
+    clearInterval(callTimerInterval);
+    document.getElementById('call-overlay').classList.remove('active');
+    currentEventId = null;
+  }
+
+  // ── Dashboard Functions ──
   async function loadStats() {
     try {
       const r = await fetch('/api/stats');
@@ -236,8 +433,10 @@
 
       if (d.success) {
         resultEl.className = 'result-msg ok';
-        resultEl.textContent = `Alert fired! Event ID: ${d.eventId} | Guardian notified: ${d.guardianNotified ? 'Yes' : 'No (not registered)'}`;
+        resultEl.textContent = `Alert fired! Event ID: ${d.eventId} | SMS sent ✓ | Voice call initiating...`;
         refresh();
+        // Launch voice call simulation after 1.5s
+        setTimeout(() => launchVoiceCall(phone, d.eventId), 1500);
       } else {
         resultEl.className = 'result-msg err';
         resultEl.textContent = d.error || 'Unknown error';
@@ -273,6 +472,9 @@
     const map = { insights_api: 'Insights API', api_trigger: 'API trigger', ussd: 'USSD self-report' };
     return `<span style="font-size:12px;color:var(--muted)">${map[source] || source}</span>`;
   }
+
+  // Pre-load voices
+  if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
 
   // Auto-refresh every 10 seconds
   refresh();
